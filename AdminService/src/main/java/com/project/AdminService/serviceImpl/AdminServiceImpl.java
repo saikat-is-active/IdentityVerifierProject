@@ -61,7 +61,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public UserResponseDto approveRequestByUserId(Long userId, String department) {
+    public UserResponseDto approveRequestByUserId(Long userId,String department) {
         return null;
     }
 }

@@ -1,6 +1,7 @@
 package com.project.AdminService.controller;
 
 import com.project.AdminService.dto.UserResponseDto;
+import com.project.AdminService.enums.Department;
 import com.project.AdminService.service.AdminService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class AdminController {
         return ResponseEntity.ok().body(dto);
     }
 
-    @GetMapping("/get/requests/{userId}}")
+    @GetMapping("/get/requests/{userId}")
     public ResponseEntity<List<UserResponseDto>> getUserRequests(@PathVariable Long userId){
         List<UserResponseDto> res = adminService.getAllRequestEntries(userId);
         return ResponseEntity.ok().body(res);
