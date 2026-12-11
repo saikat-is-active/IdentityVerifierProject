@@ -9,6 +9,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
+@Table(name = "user_table")
 
 @Getter
 @Setter
@@ -18,9 +19,15 @@ public class User{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
+    private String keycloakUserId;
 
     @Column(nullable = false)
-    private String userName;
+    private String firstName;
+    @Column(nullable = false)
+    private String lastName;
+    @Column(nullable = false)
+    private String email;
 
     private String employeeId;
     private String department;
@@ -32,6 +39,5 @@ public class User{
     private LocalDate dateOfBirth;
 
     private boolean isAccountActive = false;
-
-
+    private boolean isVerfied = true;
 }
