@@ -1,5 +1,40 @@
 spring:
   application:
-    name: UserService
+    name: USERSERVICE
+  datasource:
+    url: jdbc:postgresql://localhost:5432/project1
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/user-service
 server:
-  port: 8080
+  port: 8085
+
+keycloak:
+  server-url: http://localhost:8080
+  realm: user-service
+  client-id: user-app
+  client-secret: 9ubRqfYONU1lF8DBzXjJWmDSRyrUqCtEh9AVGH8eBoOFCM157Xrl0qHZypp7FBGAiQpFtpt3ymGwgvTsS02cRS
+  admin-username: admin
+  admin-password: admin_1234
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
