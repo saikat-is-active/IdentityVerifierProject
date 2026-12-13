@@ -97,11 +97,6 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-    		<groupId>me.paulschwarz</groupId>
-    		<artifactId>spring-dotenv</artifactId>
-    		<version>4.0.0</version>
-		</dependency>
-		<dependency>
     		<groupId>io.jsonwebtoken</groupId>
     		<artifactId>jjwt-api</artifactId>
     		<version>0.13.0</version>
@@ -146,6 +141,7 @@
 				<version>${hibernate.version}</version>
 				<executions>
 					<execution>
+					  <?m2e execute onConfiguration,onIncremental?>
 						<id>enhance</id>
 						<goals>
 							<goal>enhance</goal>
