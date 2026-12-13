@@ -28,9 +28,10 @@ keycloak:
   server-url: http://localhost:8080
   realm: user-service
   client-id: user-app
-  client-secret: 9ubRqfYONU1lF8DBzXjJWmDSRyrUqCtEh9AVGH8eBoOFCM157Xrl0qHZypp7FBGAiQpFtpt3ymGwgvTsS02cRS
+  client-secret: YTwKGhixIYV74UyLA2f7b2DmWSO8vGjt7xYz3SaymKT0LqO3Hyo60emrMd3XL1kMYdGFU1qTJ3NCatuKIffWWv
   admin-username: admin
   admin-password: admin_1234
+  token-uri: http://localhost:8080/realms/user-service/protocol/openid-connect/token
 
 eureka:
   client:

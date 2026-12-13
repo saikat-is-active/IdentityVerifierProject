@@ -39,5 +39,5 @@ public class User{
     private LocalDate dateOfBirth;
 
     private boolean isAccountActive = false;
-    private boolean isVerfied = true;
+    private boolean isVerfied = false;
 }

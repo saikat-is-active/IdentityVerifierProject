@@ -11,4 +11,6 @@ import com.project.UserService.model.User;
 @Repository
 public interface UserRepo extends JpaRepository<User,Long> {
     Optional<User> findByKeycloakUserId(String userId);
+
+    Object findByEmail(String email);
 }

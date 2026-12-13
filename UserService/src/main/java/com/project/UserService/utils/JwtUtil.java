@@ -29,9 +29,9 @@ public class JwtUtil {
                     payload,
                     Map.class);
 
-            Claims claims = (Claims) Jwts.claims();
-
-            claims.putAll(body);
+            Claims claims = Jwts.claims()
+                    .add(body)
+                    .build();
 
             return claims;
 

@@ -35,7 +35,9 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 "/api/v1/user/auth/register",
-                                "/api/v1/user/auth/login"
+                                "/api/v1/user/auth/login",
+                                "/api/v1/user/auth/refresh",
+                                "/api/v1/user/auth/logout"
                         ).permitAll()
 
                         .anyRequest().authenticated()
