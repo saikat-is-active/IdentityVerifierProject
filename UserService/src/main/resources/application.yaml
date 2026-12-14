@@ -1,6 +1,8 @@
+
 spring:
   application:
     name: USERSERVICE
+
   datasource:
     url: jdbc:postgresql://localhost:5432/project1
     username: postgres
@@ -20,18 +22,22 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/realms/user-service
+          issuer-uri: http://localhost:8080/realms/StaffManagement
+
 server:
   port: 8085
 
 keycloak:
   server-url: http://localhost:8080
-  realm: user-service
+  realm: StaffManagement
+
   client-id: user-app
-  client-secret: YTwKGhixIYV74UyLA2f7b2DmWSO8vGjt7xYz3SaymKT0LqO3Hyo60emrMd3XL1kMYdGFU1qTJ3NCatuKIffWWv
-  admin-username: admin
-  admin-password: admin_1234
-  token-uri: http://localhost:8080/realms/user-service/protocol/openid-connect/token
+  client-secret: 86ST1WTxWUYhfBmyd8D3329LeOldrHnNYmPJdpCKOAoPkNk31ih4DEBLPliZimCpMmV2pAyUf2BeNYCzD3JCct
+
+  token-uri: http://localhost:8080/realms/StaffManagement/protocol/openid-connect/token
+
+admin-service:
+  url: http://localhost:9090
 
 eureka:
   client:

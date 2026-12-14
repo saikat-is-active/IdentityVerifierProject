@@ -22,6 +22,10 @@ public interface UserService {
     public void logoutUser(String refreshToken, HttpServletResponse response);
 
     public User getUserById(long id);
-
-    public void verifyUser(VerifierDto verifierDto);
+    void updateEmployeeDetails(
+            Long userId,
+            String employeeId,
+            String department,
+            String keycloakUserId
+    );
 }

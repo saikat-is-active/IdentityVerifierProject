@@ -22,9 +22,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity httpSecurity) throws Exception {
+            HttpSecurity http) throws Exception {
 
-        httpSecurity
+        http
                 .csrf(AbstractHttpConfigurer::disable)
 
                 .sessionManagement(session ->
@@ -55,7 +55,7 @@ public class SecurityConfig {
                         )
                 );
 
-        return httpSecurity.build();
+        return http.build();
     }
 
     @Bean

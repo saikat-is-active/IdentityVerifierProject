@@ -1,5 +1,6 @@
 package com.project.UserService.serviceImpl;
 
+import com.project.UserService.enums.UserStatus;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -51,126 +52,155 @@ public class UserServiceImpl implements UserService {
         private String client_id;
 
         // New registration
-        public boolean registerNewUser(RegistrationRequestDTO registrationRequestDTO) {
-                // UserRepresentation userRepresentation = new UserRepresentation();
-                // userRepresentation.setEnabled(true);
-                // userRepresentation.setEmail(registrationRequestDTO.getEmail());
-                // userRepresentation.setUsername(registrationRequestDTO.getEmail());
-                // userRepresentation.setFirstName(registrationRequestDTO.getFirstName());
-                // userRepresentation.setLastName(registrationRequestDTO.getLastName());
-                // System.out.println(-1);
-                // CredentialRepresentation credentials = new CredentialRepresentation();
-                // credentials.setType(CredentialRepresentation.PASSWORD);
-                // credentials.setValue(registrationRequestDTO.getPassword());
-                // credentials.setTemporary(false);
-                // userRepresentation.setCredentials(List.of(credentials));
-                // System.out.println(0);
+        @Override
+        public boolean registerNewUser(RegistrationRequestDTO dto) {
 
-                // Response response = keycloak
-                // .realm(realmName)
-                // .users()
-                // .create(userRepresentation);
-                // if (response.getStatus() == 201) {
-                // String userId = CreatedResponseUtil.getCreatedId(response);
-                // RoleRepresentation roles = keycloak
-                // .realm(realmName)
-                // .roles()
-                // .get(UserRole.USER.toString())
-                // .toRepresentation();
-                // keycloak
-                // .realm(realmName)
-                // .users()
-                // .get(userId)
-                // .roles()
-                // .realmLevel()
-                // .add(List.of(roles));
-                // String location = response.getHeaderString("Location");
-                // String keycloakUserId = location.substring(
-                // location.lastIndexOf("/") + 1);
-                // User newUser = new User();
-                // newUser.setFirstName(registrationRequestDTO.getFirstName());
-                // newUser.setLastName(registrationRequestDTO.getLastName());
-                // newUser.setDateOfBirth(registrationRequestDTO.getDateOfbirth());
-                // newUser.setContactNo(registrationRequestDTO.getContactNo());
-                // newUser.setKeycloakUserId(keycloakUserId);
-                // newUser.setEmail(registrationRequestDTO.getEmail());
-                // User saveResponse = userRepo.save(newUser);
-                // if (saveResponse != null) {
-                // return true;
-                // }
-                // }
-                if (userRepo.findByEmail(registrationRequestDTO.getEmail()) != null) {
-                        throw new DuplicateUserException("User Already Exist With this Credentials!");
+                if (userRepo.findByEmail(dto.getEmail()) != null) {
+                        throw new DuplicateUserException(
+                                "User Already Exist With this Credentials!"
+                        );
                 }
+
                 User newUser = new User();
-                newUser.setFirstName(registrationRequestDTO.getFirstName());
-                newUser.setLastName(registrationRequestDTO.getLastName());
-                newUser.setDateOfBirth(registrationRequestDTO.getDateOfbirth());
-                newUser.setContactNo(registrationRequestDTO.getContactNo());
-                newUser.setEmail(registrationRequestDTO.getEmail());
+
+                newUser.setFirstName(dto.getFirstName());
+                newUser.setLastName(dto.getLastName());
+                newUser.setDateOfBirth(dto.getDateOfbirth());
+                newUser.setContactNo(dto.getContactNo());
+                newUser.setEmail(dto.getEmail());
                 newUser.setRole(UserRole.USER);
-                User saveResponse = userRepo.save(newUser);
-                if (saveResponse != null) {
-                        userInterface.addUserDetails(saveResponse.getId());
+
+                newUser.setStatus(UserStatus.PENDING_APPROVAL);
+                newUser.setAccountActive(false);
+                newUser.setVerified(false);
+
+                User savedUser = userRepo.save(newUser);
+
+                if (savedUser != null) {
+                        userInterface.addUserDetails(savedUser.getId());
                         return true;
                 }
+
                 return false;
         }
 
         // Login method
-        public LoginResponseDTO loginUser(LoginRequestDTO loginRequestDTO, HttpServletResponse response) {
-                KeycloakTokenResponse tokenResponse = verifyViaKeycloak("login", "", loginRequestDTO);
+        @Override
+        public LoginResponseDTO loginUser(
+                LoginRequestDTO loginRequestDTO,
+                HttpServletResponse response
+        ) {
+
+                KeycloakTokenResponse tokenResponse =
+                        verifyViaKeycloak("login", "", loginRequestDTO);
+
                 if (tokenResponse == null) {
-                        throw new KeyCloakServerError("Something Error Occured in Keycloak!");
+                        throw new KeyCloakServerError(
+                                "Something Error Occurred in Keycloak!"
+                        );
                 }
+
                 Claims claims = jwtUtil.extractClaims(
-                                tokenResponse.getAccessToken());
+                        tokenResponse.getAccessToken()
+                );
 
                 String keycloakUserId = claims.getSubject();
 
-                User user = userRepo.findByKeycloakUserId(
-                                keycloakUserId)
-                                .orElseThrow();
-                issueOrRemoveRefreshToken(response, tokenResponse.getRefreshToken(), 7 * 86400);
+                User user = userRepo.findByKeycloakUserId(keycloakUserId)
+                        .orElseThrow(() ->
+                                new UserNotFoundException("User not found!")
+                        );
+
+                Boolean emailVerified =
+                        claims.get("email_verified", Boolean.class);
+
+                if (!Boolean.TRUE.equals(emailVerified)) {
+                        throw new RuntimeException(
+                                "Please verify your email before logging in."
+                        );
+                }
+
+                if (user.getStatus() == UserStatus.PENDING_ACTIVATION) {
+                        user.setVerified(true);
+                        user.setAccountActive(true);
+                        user.setStatus(UserStatus.ACTIVE);
+
+                        userRepo.save(user);
+                }
+
+                if (user.getStatus() != UserStatus.ACTIVE
+                        || !user.isAccountActive()
+                        || !user.isVerified()) {
+
+                        throw new RuntimeException(
+                                "Your account is not active. Please contact the administrator."
+                        );
+                }
+
+                issueOrRemoveRefreshToken(
+                        response,
+                        tokenResponse.getRefreshToken(),
+                        7 * 86400
+                );
+
                 return LoginResponseDTO.builder()
-                                .accessToken(
-                                                tokenResponse.getAccessToken())
-                                .firstName(
-                                                user.getFirstName())
-                                .lastName(
-                                                user.getLastName())
-                                .id(user.getId())
-                                .role(user.getRole())
-                                .build();
+                        .accessToken(tokenResponse.getAccessToken())
+                        .firstName(user.getFirstName())
+                        .lastName(user.getLastName())
+                        .id(user.getId())
+                        .role(user.getRole())
+                        .build();
         }
 
         // Refresh token rotation
-        public LoginResponseDTO rotate(String refreshToken, HttpServletResponse response) {
-                KeycloakTokenResponse tokenResponse = verifyViaKeycloak("refresh", refreshToken, null);
+        @Override
+        public LoginResponseDTO rotate(
+                String refreshToken,
+                HttpServletResponse response
+        ) {
+
+                KeycloakTokenResponse tokenResponse =
+                        verifyViaKeycloak("refresh", refreshToken, null);
+
                 if (tokenResponse == null) {
-                        throw new KeyCloakServerError("Something Error Occured in Keycloak!");
+                        throw new KeyCloakServerError(
+                                "Something Error Occurred in Keycloak!"
+                        );
                 }
-                issueOrRemoveRefreshToken(response, tokenResponse.getRefreshToken(), 0);
+
                 Claims claims = jwtUtil.extractClaims(
-                                tokenResponse.getAccessToken());
+                        tokenResponse.getAccessToken()
+                );
+
                 String keycloakUserId = claims.getSubject();
 
-                User user = userRepo.findByKeycloakUserId(
-                                keycloakUserId)
-                                .orElseThrow();
-                if (user == null || !user.isAccountActive() || !user.isVerfied()) {
-                        throw new UserNotFoundException("User Not Exist or Not Verified!");
+                User user = userRepo.findByKeycloakUserId(keycloakUserId)
+                        .orElseThrow(() ->
+                                new UserNotFoundException("User not found!")
+                        );
+
+                if (user.getStatus() != UserStatus.ACTIVE
+                        || !user.isAccountActive()
+                        || !user.isVerified()) {
+
+                        throw new UserNotFoundException(
+                                "User does not exist or is not verified!"
+                        );
                 }
+
+                issueOrRemoveRefreshToken(
+                        response,
+                        tokenResponse.getRefreshToken(),
+                        7 * 86400
+                );
+
                 return LoginResponseDTO.builder()
-                                .accessToken(
-                                                tokenResponse.getAccessToken())
-                                .firstName(
-                                                user.getFirstName())
-                                .lastName(
-                                                user.getLastName())
-                                .id(user.getId())
-                                .role(user.getRole())
-                                .build();
+                        .accessToken(tokenResponse.getAccessToken())
+                        .firstName(user.getFirstName())
+                        .lastName(user.getLastName())
+                        .id(user.getId())
+                        .role(user.getRole())
+                        .build();
         }
 
         // Logout method
@@ -241,13 +271,36 @@ public class UserServiceImpl implements UserService {
                 return userRepo.findById(id).orElseThrow();
         }
 
-        // Verify User
-        @PreAuthorize("hasRole('ADMIN')")
-        public void verifyUser(VerifierDto verifierDto)
-        {
-                User user = userRepo.findById(verifierDto.getId()).orElseThrow();
-                user.setVerfied(true);
-                user.setKeycloakUserId(verifierDto.getKeycloakId());
+
+        @Override
+        public void updateEmployeeDetails(
+                Long userId,
+                String employeeId,
+                String department,
+                String keycloakUserId
+        ) {
+
+                User user = userRepo.findById(userId)
+                        .orElseThrow(() ->
+                                new UserNotFoundException("User not found: " + userId)
+                        );
+
+                if (user.getStatus() != UserStatus.PENDING_APPROVAL) {
+                        throw new RuntimeException("User is not pending approval");
+                }
+
+                if (keycloakUserId == null || keycloakUserId.isBlank()) {
+                        throw new IllegalArgumentException("Keycloak user ID is required");
+                }
+
+                user.setEmployeeId(employeeId);
+                user.setDepartment(department);
+                user.setKeycloakUserId(keycloakUserId);
+
+                user.setStatus(UserStatus.PENDING_ACTIVATION);
+                user.setAccountActive(false);
+                user.setVerified(false);
+
                 userRepo.save(user);
         }
 }

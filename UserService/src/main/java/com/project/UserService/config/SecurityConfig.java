@@ -1,11 +1,6 @@
 
 package com.project.UserService.config;
 
-import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.Keycloak;
-import org.keycloak.admin.client.KeycloakBuilder;
-
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -30,19 +25,15 @@ public class SecurityConfig {
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
-
                 .authorizeHttpRequests(auth -> auth
-
                         .requestMatchers(
                                 "/api/v1/user/auth/register",
                                 "/api/v1/user/auth/login",
                                 "/api/v1/user/auth/refresh",
                                 "/api/v1/user/auth/logout"
                         ).permitAll()
-
                         .anyRequest().authenticated()
                 )
-
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(
@@ -50,7 +41,6 @@ public class SecurityConfig {
                                 )
                         )
                 )
-
                 .build();
     }
 
@@ -65,22 +55,6 @@ public class SecurityConfig {
         );
 
         return converter;
-    }
-
-    @Bean
-    public Keycloak keycloak(
-            @Value("${keycloak.server-url}") String serverUrl,
-            @Value("${keycloak.admin-username}") String username,
-            @Value("${keycloak.admin-password}") String password) {
-
-        return KeycloakBuilder.builder()
-                .serverUrl(serverUrl)
-                .realm("master")
-                .clientId("admin-cli")
-                .username(username)
-                .password(password)
-                .grantType(OAuth2Constants.PASSWORD)
-                .build();
     }
 
     @Bean

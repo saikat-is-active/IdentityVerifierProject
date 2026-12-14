@@ -1,6 +1,7 @@
 spring:
   application:
     name: AdminService
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -8,16 +9,22 @@ spring:
       hibernate:
         show_sql: true
         format_sql: true
+
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8080/realms/StaffManagement
+
 server:
   port: 9090
 
-
+keycloak:
+  server-url: http://localhost:8080
+  realm: StaffManagement
+  client-id: admin-service
+  client-secret: hUiDdSgSq8aU2r3P3xkjksuunY2DE45oNfJryCEzhtHhDlWScq37bMEjVjE945IBy20YuZMJh2oyMjE0VJQo1h
 
 user:
   service:
-    url: http://localhost:8081/api/v1/user/
+    url: http://localhost:8085/api/v1/user/
