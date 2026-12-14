@@ -8,6 +8,8 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
+import com.project.UserService.enums.UserRole;
+
 @Entity
 @Table(name = "user_table")
 
@@ -37,6 +39,9 @@ public class User{
 
     @Column(nullable = false)
     private LocalDate dateOfBirth;
+
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
 
     private boolean isAccountActive = false;
     private boolean isVerfied = false;

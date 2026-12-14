@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -13,6 +14,8 @@ import com.project.UserService.dto.KeycloakTokenResponse;
 import com.project.UserService.dto.LoginRequestDTO;
 import com.project.UserService.dto.LoginResponseDTO;
 import com.project.UserService.dto.RegistrationRequestDTO;
+import com.project.UserService.dto.VerifierDto;
+import com.project.UserService.enums.UserRole;
 import com.project.UserService.errorHandler.DuplicateUserException;
 import com.project.UserService.errorHandler.KeyCloakServerError;
 import com.project.UserService.errorHandler.UserNotFoundException;
@@ -102,6 +105,7 @@ public class UserServiceImpl implements UserService {
                 newUser.setDateOfBirth(registrationRequestDTO.getDateOfbirth());
                 newUser.setContactNo(registrationRequestDTO.getContactNo());
                 newUser.setEmail(registrationRequestDTO.getEmail());
+                newUser.setRole(UserRole.USER);
                 User saveResponse = userRepo.save(newUser);
                 if (saveResponse != null) {
                         return true;
@@ -228,10 +232,12 @@ public class UserServiceImpl implements UserService {
         }
 
         // Verify User
-        public void verifyUser(String keycloakId)
+        @PreAuthorize("hasRole('ADMIN')")
+        public void verifyUser(VerifierDto verifierDto)
         {
-                User user = userRepo.findByKeycloakUserId(keycloakId).orElseThrow();
+                User user = userRepo.findById(verifierDto.getId()).orElseThrow();
                 user.setVerfied(true);
+                user.setKeycloakUserId(verifierDto.getKeycloakId());
                 userRepo.save(user);
         }
 }

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import com.project.UserService.dto.LoginRequestDTO;
 import com.project.UserService.dto.LoginResponseDTO;
 import com.project.UserService.dto.RegistrationRequestDTO;
+import com.project.UserService.dto.VerifierDto;
 import com.project.UserService.model.User;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -22,5 +23,5 @@ public interface UserService {
 
     public User getUserById(long id);
 
-    public void verifyUser(String keycloakId);
+    public void verifyUser(VerifierDto verifierDto);
 }
