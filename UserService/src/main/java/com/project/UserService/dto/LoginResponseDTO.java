@@ -1,5 +1,7 @@
 package com.project.UserService.dto;
 
+import com.project.UserService.enums.UserRole;
+
 import lombok.Builder;
 import lombok.Data;
 
@@ -10,4 +12,5 @@ public class LoginResponseDTO {
     private String firstName;
     private String lastName;
     private String accessToken;
+    private UserRole role;
 }

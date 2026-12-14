@@ -73,6 +73,7 @@ public class UserController {
     @PostMapping("/auth/verify")
     public ResponseEntity<?> verifyUser(@RequestBody VerifierDto verifierDto)
     {
+        System.out.println("Verifier Controller Executed");
         try
         {
             userService.verifyUser(verifierDto);

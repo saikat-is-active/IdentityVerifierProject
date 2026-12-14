@@ -19,6 +19,7 @@ import com.project.UserService.enums.UserRole;
 import com.project.UserService.errorHandler.DuplicateUserException;
 import com.project.UserService.errorHandler.KeyCloakServerError;
 import com.project.UserService.errorHandler.UserNotFoundException;
+import com.project.UserService.feignClient.UserInterface;
 import com.project.UserService.model.User;
 import com.project.UserService.repositories.UserRepo;
 import com.project.UserService.service.UserService;
@@ -35,6 +36,7 @@ public class UserServiceImpl implements UserService {
         private final UserRepo userRepo;
         private final RestClient restClient;
         private final JwtUtil jwtUtil;
+        private final UserInterface userInterface;
 
         @Value("${keycloak.realm}")
         private String realmName;
@@ -48,6 +50,7 @@ public class UserServiceImpl implements UserService {
         @Value("${keycloak.client-id}")
         private String client_id;
 
+        // New registration
         public boolean registerNewUser(RegistrationRequestDTO registrationRequestDTO) {
                 // UserRepresentation userRepresentation = new UserRepresentation();
                 // userRepresentation.setEnabled(true);
@@ -108,11 +111,13 @@ public class UserServiceImpl implements UserService {
                 newUser.setRole(UserRole.USER);
                 User saveResponse = userRepo.save(newUser);
                 if (saveResponse != null) {
+                        userInterface.addUserDetails(saveResponse.getId());
                         return true;
                 }
                 return false;
         }
 
+        // Login method
         public LoginResponseDTO loginUser(LoginRequestDTO loginRequestDTO, HttpServletResponse response) {
                 KeycloakTokenResponse tokenResponse = verifyViaKeycloak("login", "", loginRequestDTO);
                 if (tokenResponse == null) {
@@ -122,7 +127,6 @@ public class UserServiceImpl implements UserService {
                                 tokenResponse.getAccessToken());
 
                 String keycloakUserId = claims.getSubject();
-                System.out.println("keycloakId:" + keycloakUserId);
 
                 User user = userRepo.findByKeycloakUserId(
                                 keycloakUserId)
@@ -136,9 +140,11 @@ public class UserServiceImpl implements UserService {
                                 .lastName(
                                                 user.getLastName())
                                 .id(user.getId())
+                                .role(user.getRole())
                                 .build();
         }
 
+        // Refresh token rotation
         public LoginResponseDTO rotate(String refreshToken, HttpServletResponse response) {
                 KeycloakTokenResponse tokenResponse = verifyViaKeycloak("refresh", refreshToken, null);
                 if (tokenResponse == null) {
@@ -163,9 +169,11 @@ public class UserServiceImpl implements UserService {
                                 .lastName(
                                                 user.getLastName())
                                 .id(user.getId())
+                                .role(user.getRole())
                                 .build();
         }
 
+        // Logout method
         public void logoutUser(String refreshToken, HttpServletResponse response) {
                 if (refreshToken != null) {
                         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
@@ -184,6 +192,7 @@ public class UserServiceImpl implements UserService {
                 issueOrRemoveRefreshToken(response, "", 0);
         }
 
+        // Refresh token issuer
         private void issueOrRemoveRefreshToken(HttpServletResponse response, String refreshToken, long maxAgeSeconds) {
                 ResponseCookie cookie = ResponseCookie
                                 .from("refresh_token", refreshToken)
@@ -196,6 +205,7 @@ public class UserServiceImpl implements UserService {
                 response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         }
 
+        // Keycloak Verification
         private KeycloakTokenResponse verifyViaKeycloak(String purpose, String refreshToken,
                         LoginRequestDTO loginRequestDTO) {
                 MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
