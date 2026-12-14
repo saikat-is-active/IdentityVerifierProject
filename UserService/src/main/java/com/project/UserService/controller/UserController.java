@@ -2,9 +2,7 @@ package com.project.UserService.controller;
 
 import java.util.Map;
 
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,12 +10,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.project.UserService.dto.LoginRequestDTO;
 import com.project.UserService.dto.LoginResponseDTO;
 import com.project.UserService.dto.RegistrationRequestDTO;
+import com.project.UserService.dto.VerifierDto;
 import com.project.UserService.model.User;
 import com.project.UserService.service.UserService;
 
@@ -73,11 +71,11 @@ public class UserController {
     }
 
     @PostMapping("/auth/verify")
-    public ResponseEntity<?> verifyUser(@RequestParam String keycloakId)
+    public ResponseEntity<?> verifyUser(@RequestBody VerifierDto verifierDto)
     {
         try
         {
-            userService.verifyUser(keycloakId);
+            userService.verifyUser(verifierDto);
             return new ResponseEntity<>(HttpStatus.OK);
         }
         catch(Exception e)
